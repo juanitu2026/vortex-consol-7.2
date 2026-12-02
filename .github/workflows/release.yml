@@ -1,0 +1,24 @@
+name: Publicar APK
+on:
+  workflow_run:
+    workflows: ["Build VorteX"]
+    types: [completed]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: VorteX-APK
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.event.workflow_run.run_number }}
+          name: VorteX v${{ github.event.workflow_run.run_number }}
+          files: app-debug.apk
+          make_latest: true
