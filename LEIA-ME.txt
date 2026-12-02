@@ -1,0 +1,14 @@
+VorteX — pacote para gerar APK pelo GitHub Actions
+
+IMPORTANTE: este pacote contem o workflow de compilacao, nao um APK ja compilado.
+
+Como usar:
+1. Extraia este ZIP na raiz do repositorio GitHub do VorteX.
+2. Confirme que o arquivo ficou em .github/workflows/build.yml.
+3. Envie/commite as alteracoes para a branch main ou master.
+4. No GitHub, abra Actions > Build VorteX > Run workflow (se nao iniciar automaticamente).
+5. Quando terminar com sucesso, abra a execucao e baixe o artefato VorteX-APK.
+
+O workflow gera os arquivos Android e compila app-debug.apk. A animacao reduzida esta incluida no HTML gerado.
+
+Ainda e necessario executar a compilacao no GitHub Actions; este ambiente nao tem Android SDK/Gradle configurados para produzir e testar o APK diretamente.
