@@ -1,0 +1,664 @@
+name: Build VorteX
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Criar projeto
+        run: |
+          set -e
+          mkdir -p '.'
+          cat > 'build.gradle.kts' << '__VX__'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          __VX__
+          mkdir -p '.'
+          cat > 'gradle.properties' << '__VX__'
+          org.gradle.jvmargs=-Xmx2048m
+          __VX__
+          mkdir -p '.'
+          cat > 'settings.gradle.kts' << '__VX__'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "VorteX"
+          include(":app")
+          __VX__
+          mkdir -p 'app'
+          cat > 'app/build.gradle.kts' << '__VX__'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.vortex.console"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.vortex.console"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+          }
+          __VX__
+          mkdir -p 'app/src/main'
+          cat > 'app/src/main/AndroidManifest.xml' << '__VX__'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.MAIN" />
+                      <category android:name="android.intent.category.LAUNCHER" />
+                  </intent>
+              </queries>
+              <application
+                  android:label="VorteX"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
+                  android:theme="@style/AppTheme"
+                  android:allowBackup="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="sensorLandscape"
+                      android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          __VX__
+          mkdir -p 'app/src/main/assets'
+          cat > 'app/src/main/assets/index.html' << '__VX__'
+          <!DOCTYPE html>
+          <html lang="pt-BR">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+          <title>VorteX</title>
+          <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+          <style>
+          :root{--red:#e5162b;--ac:#e5162b;--mute:#a59aa0;color-scheme:dark}
+          *{box-sizing:border-box;margin:0}
+          button{font-family:inherit}
+          html,body{height:100%;overflow:hidden;background:#050001;color:#fff;font-family:'Chakra Petch',system-ui,sans-serif}
+          #glow{position:fixed;inset:0;background:var(--ac);opacity:.25;transition:background-color .8s;-webkit-mask-image:radial-gradient(ellipse at 20% 100%,#000 0,transparent 70%);mask-image:radial-gradient(ellipse at 20% 100%,#000 0,transparent 70%)}
+          #waves{position:fixed;inset:0;width:100%;height:100%;transform-origin:50% 60%}
+          #waves.surge{animation:surge .9s ease-out}
+          @keyframes surge{0%{transform:none;filter:brightness(1)}25%{transform:translateX(var(--dx,0)) scale(1.09);filter:brightness(2.3)}100%{transform:none;filter:brightness(1)}}
+          .streak{stroke:var(--ac)!important;stroke-width:2.6!important;stroke-dasharray:90 1000;stroke-dashoffset:90;opacity:0;filter:drop-shadow(0 0 5px var(--ac))}
+          .streak.go{animation:sw 1s ease-out}
+          @keyframes sw{0%{opacity:1;stroke-dashoffset:90}100%{opacity:0;stroke-dashoffset:-1000}}
+          #flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--ac) 0,transparent 60%);opacity:0;z-index:5}
+          #flash.go{animation:fl .9s ease-out}
+          @keyframes fl{0%{opacity:.7}100%{opacity:0}}
+          #waves path{fill:none;stroke:var(--ac);stroke-linecap:round;transition:stroke .8s}
+          #app{position:relative;height:100%;display:flex;flex-direction:column;gap:2vh;padding:max(1.6vh,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(1vh,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left))}
+          header{flex:none;height:9vh;min-height:32px;display:flex;justify-content:space-between;align-items:center}
+          #user{display:flex;align-items:center;gap:10px;font-weight:600;font-size:max(13px,2.8vh)}
+          .av{width:6.4vh;height:6.4vh;min-width:30px;min-height:30px;border-radius:50%;background:#14060a;border:1px solid #e5162b99;display:grid;place-items:center}
+          .av img{width:52%}
+          #status{display:flex;gap:14px;align-items:center;font-weight:600;font-size:14px}
+          #ctlbtn{background:none;border:0;padding:0;width:34px;height:26px;cursor:pointer}
+          #ctlbtn svg{width:100%;height:100%}
+          #top{flex:none;display:flex;gap:2.2vh;align-items:flex-end;height:44vh}
+          #feat{position:relative;flex:none;width:44vh;height:44vh;border-radius:6px;border:2px solid var(--ac);box-shadow:0 0 0 2px var(--ac),0 0 30px var(--ac);transition:border-color .5s,box-shadow .5s;overflow:hidden;cursor:pointer}
+          #feat .ic{position:absolute;left:50%;top:44%;width:52%;transform:translate(-50%,-50%);border-radius:22%;display:none}
+          .nm{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:#000a;font-weight:600;font-size:max(12px,2.6vh)}
+          #feat.pop{animation:pop .22s}
+          @keyframes pop{from{transform:scale(.96)}}
+          #row{flex:1;min-width:0;height:24vh;display:flex;gap:1.6vh;align-items:flex-end;overflow:hidden}
+          .sm{position:relative;flex:none;width:24vh;height:24vh;border-radius:6px;border:1px solid #ffffff22;overflow:hidden;cursor:pointer}
+          .sm.hid{display:none}
+          .sm .ic{position:absolute;left:50%;top:42%;width:56%;transform:translate(-50%,-50%);border-radius:22%}
+          .sm span{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:max(9px,1.7vh);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#0008}
+          #bot{flex:none;display:flex;gap:2.2vh;height:24vh}
+          .wide{position:relative;flex:1;min-width:0;border-radius:6px;background:#14060bcc;border:1px solid #ffffff1c;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;font-weight:600;font-size:max(12px,2.5vh);cursor:pointer;overflow:hidden}
+          .wide:first-child{flex:none;width:44vh}
+          .wide small{display:block;font-weight:400;color:var(--mute);font-size:max(9px,1.8vh);margin-top:2px}
+          .wide .gi{position:absolute;left:12px;top:10px;height:46%;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+          #stack{position:absolute;left:12px;top:10px;height:50%;display:flex}
+          #stack div{height:100%;aspect-ratio:1;border-radius:8px;border:1px solid #0008;margin-right:-10px;position:relative;overflow:hidden}
+          #stack img{position:absolute;inset:14%;width:72%;border-radius:20%}
+          #hints{position:fixed;right:max(26px,env(safe-area-inset-right));bottom:max(1.2vh,env(safe-area-inset-bottom));display:flex;gap:14px;background:#000b;border:1px solid #ffffff1a;border-radius:6px;padding:5px 12px;font-size:max(10px,1.9vh);color:var(--mute)}
+          #hints b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#000;margin-right:5px;font-size:11px}
+          #hints b.r{background:var(--red);color:#fff}
+          #app:not(.in) #feat,#app:not(.in) .sm,#app:not(.in) .wide{opacity:0}
+          .ent{animation:appear .9s ease-out backwards}
+          @keyframes appear{from{opacity:0;transform:translateY(26px) scale(.95)}}
+          #hints{transition:opacity 1s}
+          #app:not(.in) ~ #hints{opacity:0}
+          #toast{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);background:#000d;border:1px solid var(--red);padding:8px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:12}
+          #toast.show{opacity:1}
+          #ov{position:fixed;inset:0;background:#000e;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center}
+          #ov.show{opacity:1}
+          #ov span{font-size:24px;font-weight:700}#ov small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+          #rot{position:fixed;inset:0;background:#050001;display:none;place-items:center;text-align:center;font-weight:700;font-size:20px;z-index:9;padding:30px}
+          #rot small{display:block;color:var(--mute);font-weight:400;font-size:14px;margin-top:8px}
+          @media (orientation:portrait){#rot{display:grid}}
+          #splash{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at center,#000b 0,#0000 70%);display:grid;place-items:center;transition:opacity .6s}
+          #splash.out{opacity:0;pointer-events:none}
+          #slogo{height:30vh;width:auto;clip-path:inset(50% 0 50% 0);animation:opn .9s .2s cubic-bezier(.2,.8,.2,1) forwards}
+          @keyframes opn{to{clip-path:inset(0 0 0 0)}}
+          #sname{position:absolute;top:calc(50% + 19vh);font-size:5vh;font-weight:700;letter-spacing:.35em;opacity:0;animation:nm .6s 1.1s forwards}
+          @keyframes nm{to{opacity:1}}
+          #ctl,#net{position:fixed;inset:0;z-index:15;background:#050001f2;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 12px max(24px,env(safe-area-inset-left));opacity:0;pointer-events:none;transition:opacity .25s}
+          #ctl.show,#net.show{opacity:1;pointer-events:auto}
+          .top2{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700;margin-bottom:10px}
+          #cx,#nx{background:none;border:1px solid #fff3;color:#fff;border-radius:50%;width:32px;height:32px;font-size:15px}
+          #ctl .body{flex:1;display:grid;grid-template-columns:200px 1fr;gap:20px;min-height:0}
+          #tabs{display:flex;flex-direction:column;gap:6px;overflow:auto}
+          #tabs button{text-align:left;background:#ffffff0d;border:1px solid #ffffff1f;color:#fff;font-weight:600;font-size:14px;padding:9px 12px;border-radius:6px}
+          #tabs button.sel{border-color:var(--red);background:#e5162b33}
+          #stp{overflow:auto;font-size:14px;line-height:1.45}
+          #stp h2{font-size:20px;margin-bottom:8px}
+          #stp ol{padding-left:20px;display:flex;flex-direction:column;gap:8px;color:#e8dfe2}
+          #bt,#ngo{background:var(--red);color:#fff;border:0;border-radius:6px;padding:10px 20px;font-weight:600;font-size:14px}
+          #bt{margin-top:14px}#ngo:disabled{opacity:.5}
+          .nbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+          .nres{display:flex;gap:30px}.nres div{text-align:center}.nres small{display:block;color:var(--mute);font-size:13px}
+          .nres b{font-size:max(26px,7vh);display:block;line-height:1.1}.nres i{font-style:normal;color:var(--mute);font-size:13px}
+          #nst{color:var(--mute);font-size:14px;text-align:center}
+          #bye{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .5s}
+          #bye.show{opacity:1;pointer-events:auto}
+          #bye img{height:30vh;width:auto;clip-path:inset(0)}
+          #bye.show img{animation:cls .8s .7s cubic-bezier(.7,0,.8,.3) forwards}
+          @keyframes cls{to{clip-path:inset(50% 0 50% 0)}}
+          #feat.nofocus{box-shadow:none;border-color:#ffffff44}
+          .wide{transition:transform .2s,box-shadow .2s}
+          .wide.f{outline:2px solid var(--ac);outline-offset:2px;box-shadow:0 0 22px var(--ac);transform:scale(1.03)}
+          #ctlbtn.f{outline:2px solid var(--ac);outline-offset:4px;border-radius:6px}
+          #tabs button.f,#bt.f{outline:2px solid var(--ac);outline-offset:2px}
+          #ngo{outline:2px solid var(--ac);outline-offset:3px}
+          body.sair #app{transition:transform .5s,opacity .5s;transform:scale(.92);opacity:0}
+          @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+          </style>
+          </head>
+          <body>
+          <div id="glow"></div><div id="flash"></div>
+          <svg id="waves" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          <div id="app">
+          <header><div id="user"><span class="av"><img id="av" alt=""></span><b>VorteX</b></div>
+          <div id="status"><button id="ctlbtn" aria-label="Conectar controle"><svg viewBox="0 0 34 26" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h14c3 0 5 3 6 8l1 5c.3 2.500-2 4-4 2l-4-3H10l-4 3c-2 2-4.300.500-4-2l1-5c1-5 3-8 6-8z"/><path d="M10 10v4M8 12h4"/><circle cx="21" cy="10.500" r="1"/><circle cx="24" cy="13" r="1"/><g id="nox"><circle cx="28" cy="6" r="5.500" fill="#e5162b" stroke="none"/><path d="M26 4l4 4M30 4l-4 4" stroke-width="1.5"/></g></svg></button><span id="clock">--:--</span><span id="bat"></span></div></header>
+          <section id="top"><div id="feat"><img class="ic" alt=""><div class="nm"></div></div><div id="row"></div></section>
+          <section id="bot">
+          <div class="wide" id="tAll"><div id="stack"></div>Meus jogos e apps<small>Ver todos os jogos</small></div>
+          <div class="wide" id="tCtl"><svg class="gi" viewBox="0 0 24 24"><path d="M7 7h10a4 4 0 0 1 4 4l1 5a2.500 2.500 0 0 1-4 2l-3-2.500H9L6 18a2.500 2.500 0 0 1-4-2l1-5a4 4 0 0 1 4-4z"/><path d="M8 10v4M6 12h4"/></svg>Controle<small id="ctls">Não conectado</small></div>
+          <div class="wide" id="tNet"><svg class="gi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.500a10 10 0 0 1 14 0M8.500 16a5 5 0 0 1 7 0M12 19.500h.01"/></svg>Internet<small id="netv">--</small></div>
+          <div class="wide" id="tOff"><svg class="gi" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.500 6.500a8 8 0 1 0 11 0"/></svg>Desligar<small>Sair do VorteX</small></div>
+          </section></div>
+          <div id="hints"><span><b>◀▶</b>Navegar</span><span><b>A</b>Abrir</span><span><b class="r">B</b>Voltar</span></div>
+          <div id="ov"><div><span id="ovt"></span><small>Aqui o app abre o jogo de verdade</small></div></div>
+          <div id="splash"><img id="slogo" src="data:image/png;base64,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" alt="VorteX"><div id="sname">VorteX</div></div>
+          <div id="ctl"><div class="top2"><span>Conectar controle</span><button id="cx" aria-label="Fechar">✕</button></div><div class="body"><div id="tabs"></div><div id="stp"></div></div></div>
+          <div id="net"><div class="top2"><span>Teste de internet</span><button id="nx" aria-label="Fechar">✕</button></div><div class="nbody"><div class="nres"><div><small>Ping</small><b id="npg">--</b><i>ms</i></div><div><small>Download</small><b id="ndl">--</b><i>Mb/s</i></div><div><small>Upload</small><b id="nul">--</b><i>Mb/s</i></div></div><div id="nst">Toque em iniciar para medir sua conexão.</div><button id="ngo">Iniciar teste</button></div></div>
+          <div id="bye"><img alt=""></div>
+          <div id="toast"></div>
+          <div id="rot"><div>Gire o celular<small>A interface VorteX funciona na horizontal</small></div></div>
+          <script>
+          var $=function(id){return document.getElementById(id)};
+          var still=matchMedia('(prefers-reduced-motion:reduce)').matches,LOGO=$('slogo').src;$('av').src=LOGO;
+          var svg=$('waves'),ns='http://www.w3.org/2000/svg';
+          function wave(o,a){return 'M-100 '+(640+o)+' C 250 '+(540+o+a)+', 450 '+(720+o-a)+', 750 '+(440+o)+' S 1100 '+(190+o+a)+', 1300 '+(-20+o)}
+          var streaks=[],lines=[];
+          for(var k=0;k<9;k++){var p=document.createElementNS(ns,'path');p.setAttribute('stroke-width',k%3===0?1.6:.8);p.setAttribute('opacity',(.9-k*.08).toFixed(2));svg.appendChild(p);lines.push(p)}
+          [1,4,7].forEach(function(k){var p=document.createElementNS(ns,'path');p.setAttribute('pathLength','1000');p.setAttribute('class','streak');svg.appendChild(p);streaks.push([p,k])});
+          var E=0,T=0,lastT=performance.now();
+          function frame(now){var dt=Math.min(.05,(now-lastT)/1000);lastT=now;E*=Math.pow(.16,dt);T+=dt*(1+E*5);var amp=40+E*130;
+           for(var k=0;k<9;k++)lines[k].setAttribute('d',wave(k*16,amp*Math.sin(T*(.45+.035*k)+k*.8)));
+           streaks.forEach(function(q){q[0].setAttribute('d',wave(q[1]*16,amp*Math.sin(T*(.45+.035*q[1])+q[1]*.8)))});
+           if(!still)requestAnimationFrame(frame)}
+          requestAnimationFrame(frame);
+          var DEF='#e5162b',prevI=0;
+          function setAc(c){document.documentElement.style.setProperty('--ac',c)}
+          function pulse(big,dx){var w=$('waves');w.style.setProperty('--dx',(dx||0)*3+'%');w.classList.remove('surge');void w.getBoundingClientRect();w.classList.add('surge');
+           E=Math.min(1.8,E+(big?1.4:1.1));streaks.forEach(function(q,n){var p=q[0];p.classList.remove('go');p.style.animationDelay=(n*90)+'ms';void p.getBoundingClientRect();p.classList.add('go')});
+           if(big){var f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}}
+          function hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),h=0,s=0,l=(mx+mn)/2,d=mx-mn;if(d){s=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return [h,s,l]}
+          function extract(g){var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=24;var x=c.getContext('2d');x.drawImage(im,0,0,24,24);
+           var d=x.getImageData(0,0,24,24).data,R=0,G=0,B=0,W=0;
+           for(var k=0;k<d.length;k+=4){var a=d[k+3]/255;if(a<.5)continue;var h=hsl(d[k],d[k+1],d[k+2]),w=h[1]*(1-Math.abs(2*h[2]-1))*a;if(h[1]<.25||h[2]<.12||h[2]>.9)w=0;R+=d[k]*w;G+=d[k+1]*w;B+=d[k+2]*w;W+=w}
+           if(W>1){var q=hsl(R/W,G/W,B/W);g[5]='hsl('+Math.round(q[0])+','+Math.round(Math.max(.75,q[1])*100)+'%,55%)'}else g[5]=DEF;
+           if(games[i]===g)draw(true)}catch(e){g[5]=DEF}};im.src='data:image/png;base64,'+g[4]}
+          function accentOf(g){return g[5]||(g[4]?DEF:g[1])}
+          var games=[["Free Fire","#ff7a00","#e5162b"],["Genshin Impact","#3aa0ff","#7b4dff"],["Minecraft","#3fbf4f","#136b2b"],["Call of Duty","#9aa3ad","#2b3138"],["Roblox","#e5162b","#6b0c17"],["Brawl Stars","#ffd400","#ff5a00"],["Asphalt","#00d1c1","#0a3d62"]],
+          i=0,open=false,ctlOpen=false,netOpen=false,row=$('row'),feat=$('feat'),cards=[];
+          if(window.Android){try{var L=JSON.parse(Android.getApps());if(L.length)games=L.map(function(a){return [a.n,'#7a0b15','#1a0206',a.p,a.i]})}catch(e){}}
+          function bgOf(g){return 'linear-gradient(160deg,'+g[1]+','+g[2]+')'}
+          function icon(g){var im=new Image();im.className='ic';im.src='data:image/png;base64,'+g[4];return im}
+          games.forEach(function(g){if(g[4])extract(g)});
+          games.forEach(function(g,n){var c=document.createElement('div');c.className='sm';c.style.background=bgOf(g);
+           if(g[4])c.appendChild(icon(g));var t=document.createElement('span');t.textContent=g[0];c.appendChild(t);
+           c.onmouseenter=function(){setAc(accentOf(g))};c.onmouseleave=function(){setAc(accentOf(games[i]))};c.onclick=function(){if(open||ctlOpen||netOpen)return;i=n;setZone('games');draw()};row.appendChild(c);cards.push(c)});
+          games.slice(0,3).forEach(function(g){var d=document.createElement('div');d.style.background=bgOf(g);if(g[4]){var im=new Image();im.src='data:image/png;base64,'+g[4];d.appendChild(im)}$('stack').appendChild(d)});
+          function draw(quiet){var g=games[i];setAc(accentOf(g));if(!quiet)pulse(false,i>prevI?-1:(i<prevI?1:0));prevI=i;feat.style.background=bgOf(g);feat.querySelector('.nm').textContent=g[0];var fi=feat.querySelector('.ic');
+           if(g[4]){fi.src='data:image/png;base64,'+g[4];fi.style.display='block'}else fi.style.display='none';
+           cards.forEach(function(c,n){c.classList.toggle('hid',n<=i)});feat.classList.remove('pop');void feat.offsetWidth;feat.classList.add('pop')}
+          var zone='games',bi=0,BOT=['tAll','tCtl','tNet','tOff'];
+          function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+          function updateFocus(){feat.classList.toggle('nofocus',zone!=='games');$('ctlbtn').classList.toggle('f',zone==='head');BOT.forEach(function(id,n){$(id).classList.toggle('f',zone==='bot'&&n===bi)})}
+          function setZone(z){zone=z;updateFocus()}
+          function ctlFocus(){[].forEach.call(tabs.children,function(b,n){b.classList.toggle('f',ctlZone==='tabs'&&n===ti)});var b=$('bt');if(b)b.classList.toggle('f',ctlZone==='bt')}
+          function ctlNav(dx,dy){if(ctlZone==='tabs'){if(dy){ti=clamp(ti+dy,0,tabKeys.length-1);showTab(tabKeys[ti])}else if(dx>0&&$('bt'))ctlZone='bt'}else if(dx<0)ctlZone='tabs';ctlFocus()}
+          function nav(dx,dy){if(open||$('bye').classList.contains('show'))return;if(netOpen)return;if(ctlOpen){ctlNav(dx,dy);return}
+           if(zone==='games'){if(dx){i=clamp(i+dx,0,games.length-1);draw()}else if(dy>0)setZone('bot');else if(dy<0)setZone('head')}
+           else if(zone==='bot'){if(dx)bi=clamp(bi+dx,0,3);if(dy<0)zone='games';updateFocus()}
+           else if(zone==='head'){if(dy>0)zone='games';updateFocus()}}
+          function launchGame(){pulse(true,0);if(window.Android&&games[i][3]){Android.launch(games[i][3]);return}open=true;$('ovt').textContent='Abrindo '+games[i][0]+'…';$('ov').classList.add('show')}
+          function act(){if(netOpen){speed();return}if(ctlOpen){if(ctlZone==='bt'&&window.Android)Android.openBluetooth();return}if(open){back();return}
+           if(zone==='games')launchGame();else if(zone==='head')openCtl();else $(BOT[bi]).click()}
+          function back(){if(netOpen){closeNet();return}if(ctlOpen){closeCtl();return}if(open){open=false;$('ov').classList.remove('show');return}if(zone!=='games')setZone('games')}
+          function move(d){nav(d,0)}function launch(){act()}
+          feat.onclick=function(){if(open||ctlOpen||netOpen)return;launchGame()};
+          document.addEventListener('keydown',function(e){var m={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();nav(m[0],m[1])}else if(e.key==='Enter')act();else if(e.key==='Escape'||e.key==='Backspace')back()});
+          var prev={};function poll(){var p=navigator.getGamepads?navigator.getGamepads():[];for(var k=0;k<p.length;k++){var g=p[k];if(!g)continue;
+           var bt=function(n){return g.buttons[n]&&g.buttons[n].pressed};
+           var s={r:bt(15)||g.axes[0]>.6,l:bt(14)||g.axes[0]<-.6,u:bt(12)||g.axes[1]<-.6,d:bt(13)||g.axes[1]>.6,a:bt(0),b:bt(1)};
+           if(s.r&&!prev.r)nav(1,0);if(s.l&&!prev.l)nav(-1,0);if(s.u&&!prev.u)nav(0,-1);if(s.d&&!prev.d)nav(0,1);if(s.a&&!prev.a)act();if(s.b&&!prev.b)back();prev=s}requestAnimationFrame(poll)}
+          if(!window.Android)poll();
+          function tick(){var d=new Date();$('clock').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+          tick();setInterval(tick,20000);
+          try{navigator.getBattery().then(function(b){var u=function(){$('bat').textContent=Math.round(b.level*100)+'%'};u();b.onlevelchange=u})}catch(e){}
+          var CT={xbox:["Xbox",["Segure o botão de pareamento (no topo, entre LB e RB) até o logo Xbox piscar rápido.","No celular: Configurações > Bluetooth > buscar dispositivos.","Toque em Xbox Wireless Controller e confirme.","Serve para Xbox One S, Series X|S e mais novos. O Xbox One de 2013 não tem Bluetooth."]],
+          ps:["PlayStation",["Com o controle desligado, segure PS + Create (DualSense) ou PS + Share (DualShock 4) até a luz piscar rápido.","No celular: Configurações > Bluetooth > buscar dispositivos.","Toque em DualSense Wireless Controller (ou Wireless Controller) e confirme."]],
+          sw:["Nintendo Switch",["Pro Controller: segure o botão pequeno de sincronização (no topo, perto da entrada USB-C) até as luzes piscarem.","Joy-Con: aperte o botão de sincronização no trilho lateral.","No celular: Configurações > Bluetooth > buscar dispositivos.","Toque em Pro Controller (ou Joy-Con) e confirme."]],
+          luna:["Luna (Amazon)",["Ligue o controle e segure Luna + Y por alguns segundos, até a luz piscar (modo Bluetooth).","No celular: Configurações > Bluetooth > buscar dispositivos.","Toque em Luna Controller e confirme.","Se não aparecer, veja o manual: o atalho pode mudar conforme o modelo."]],
+          other:["Outros (não originais)",["Cada marca pareia de um jeito, então o tutorial muda de controle pra controle.","Em geral: segure Home + um botão (muitas vezes A ou X) até a luz piscar. Procure no manual o modo Android ou Bluetooth.","No celular: Configurações > Bluetooth > buscar dispositivos e toque no nome do controle.","Se os botões ficarem trocados, teste outro modo (X-Input ou D-Input)."]]};
+          var ctl=$('ctl'),tabs=$('tabs'),stp=$('stp');
+          var tabKeys=Object.keys(CT),ti=0,ctlZone='tabs';
+          Object.keys(CT).forEach(function(k){var b=document.createElement('button');b.textContent=CT[k][0];b.dataset.k=k;b.onclick=function(){ti=tabKeys.indexOf(k);ctlZone='tabs';showTab(k)};tabs.appendChild(b)});
+          function showTab(k){[].forEach.call(tabs.children,function(b){b.classList.toggle('sel',b.dataset.k===k)});stp.innerHTML='<h2>'+CT[k][0]+'</h2><ol>'+CT[k][1].map(function(t){return '<li>'+t+'</li>'}).join('')+'</ol>'+(window.Android?'<button id="bt" onclick="Android.openBluetooth()">Abrir configurações de Bluetooth</button>':'');ctlFocus()}
+          function openCtl(){ctlOpen=true;pulse(false,-1);ctl.classList.add('show');ti=0;ctlZone='tabs';showTab(tabKeys[0])}
+          function closeCtl(){ctlOpen=false;ctl.classList.remove('show')}
+          $('ctlbtn').onclick=openCtl;$('tCtl').onclick=openCtl;$('cx').onclick=closeCtl;
+          var lastC=-1;function gp(){var c=0,p=navigator.getGamepads?navigator.getGamepads():[];for(var k=0;k<p.length;k++)if(p[k])c=1;if(window.Android)c=Android.hasController()?1:0;if(lastC!==-1&&c!==lastC){pulse(true,0);toast(c?'Controle conectado':'Controle desconectado')}lastC=c;
+           $('nox').style.display=c?'none':'block';$('ctls').textContent=c?'Conectado':'Não conectado'}
+          addEventListener('gamepadconnected',gp);addEventListener('gamepaddisconnected',gp);gp();setInterval(gp,3000);
+          function openNet(){netOpen=true;pulse(false,-1);$('net').classList.add('show')}
+          function closeNet(){netOpen=false;$('net').classList.remove('show')}
+          $('tNet').onclick=openNet;$('nx').onclick=closeNet;
+          var busy=false;
+          async function speed(){if(busy)return;busy=true;var st=$('nst'),go=$('ngo');go.disabled=true;['npg','ndl','nul'].forEach(function(k){$(k).textContent='--'});
+           try{st.textContent='Medindo ping…';var best=1e9,t,t0;
+            for(var k=0;k<3;k++){t=performance.now();await fetch('https://speed.cloudflare.com/__down?bytes=0&r='+Math.random(),{cache:'no-store'});best=Math.min(best,performance.now()-t)}
+            $('npg').textContent=Math.round(best);st.textContent='Medindo download…';t0=performance.now();
+            var r=await fetch('https://speed.cloudflare.com/__down?bytes=12000000&r='+Math.random(),{cache:'no-store'});var b=await r.arrayBuffer();
+            $('ndl').textContent=(b.byteLength*8/(performance.now()-t0)/1000).toFixed(1);
+            st.textContent='Medindo upload…';var d=new Uint8Array(3000000);t0=performance.now();
+            await fetch('https://speed.cloudflare.com/__up',{method:'POST',body:d});
+            $('nul').textContent=(d.length*8/(performance.now()-t0)/1000).toFixed(1);st.textContent='Teste concluído.'}
+           catch(e){st.textContent='Não foi possível medir. Verifique sua conexão.'}
+           go.disabled=false;busy=false}
+          $('ngo').onclick=speed;
+          var lastN=null;
+          function stats(){var nv=$('netv');
+           if(window.Android&&Android.getStats){try{var s=JSON.parse(Android.getStats()),now=performance.now();
+            if(lastN&&s.rx>=0){var dt=(now-lastN.t)/1000;nv.textContent='↓ '+((s.rx-lastN.rx)*8/dt/1e6).toFixed(1)+'  ↑ '+((s.tx-lastN.tx)*8/dt/1e6).toFixed(1)+' Mb/s'}else nv.textContent='Toque para testar';
+            lastN={t:now,rx:s.rx,tx:s.tx};return}catch(e){}}
+           var c=navigator.connection;nv.textContent=c?((c.effectiveType||'').toUpperCase()+' · ~'+(c.downlink||'?')+' Mb/s'):(navigator.onLine?'Conectado':'Sem internet')}
+          stats();setInterval(stats,2000);
+          var tt;function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('show')},1600)}
+          function sair(){var e=$('bye');e.querySelector('img').src=LOGO;document.body.classList.add('sair');e.classList.add('show');
+           setTimeout(function(){var ok=false;try{if(window.Android&&Android.exit){Android.exit();ok=true}}catch(x){}
+            if(!ok){e.classList.remove('show');document.body.classList.remove('sair');toast('Use o botão início do celular para sair')}},1900)}
+          $('tOff').onclick=sair;
+          $('tAll').onclick=function(){if(open||ctlOpen||netOpen)return;i=0;setZone('games');draw()};
+          var ended=false,sp=$('splash');
+          function endSplash(){if(ended)return;ended=true;sp.classList.add('out');
+           var els=[feat].concat(cards.filter(function(c){return !c.classList.contains('hid')}),['tAll','tCtl','tNet','tOff'].map($));
+           els.forEach(function(el,n){el.style.animationDelay=(n*380)+'ms';el.classList.add('ent')});$('app').classList.add('in');pulse(true,-1);
+           setTimeout(function(){els.forEach(function(el){el.classList.remove('ent');el.style.animationDelay=''})},els.length*380+1300);setTimeout(function(){sp.remove()},700)}
+          setTimeout(function(){pulse(false,0)},1100);
+          sp.onclick=endSplash;setTimeout(endSplash,still?0:2600);
+          draw();
+          </script>
+          </body>
+          </html>
+          __VX__
+          mkdir -p 'app/src/main/java/com/vortex/console'
+          cat > 'app/src/main/java/com/vortex/console/MainActivity.kt' << '__VX__'
+          package com.vortex.console
+
+          import android.annotation.SuppressLint
+          import android.app.Activity
+          import android.app.ActivityManager
+          import android.content.Context
+          import android.net.TrafficStats
+          import android.content.Intent
+          import android.content.pm.ApplicationInfo
+          import android.graphics.Bitmap
+          import android.graphics.Canvas
+          import android.graphics.drawable.Drawable
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.util.Base64
+          import android.view.InputDevice
+          import android.view.KeyEvent
+          import android.view.MotionEvent
+          import android.view.View
+          import android.view.WindowManager
+          import android.webkit.JavascriptInterface
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.io.ByteArrayOutputStream
+
+          class MainActivity : Activity() {
+              private lateinit var web: WebView
+              private var lastDir = 0
+              private var lastDirY = 0
+
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  if (Build.VERSION.SDK_INT >= 28) {
+                      window.attributes.layoutInDisplayCutoutMode =
+                          WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                  }
+                  web = WebView(this)
+                  web.setBackgroundColor(0xFF050001.toInt())
+                  web.settings.javaScriptEnabled = true
+                  web.settings.domStorageEnabled = true
+                  web.webViewClient = WebViewClient()
+                  web.addJavascriptInterface(Bridge(), "Android")
+                  setContentView(web)
+                  web.loadUrl("file:///android_asset/index.html")
+              }
+
+              @Suppress("DEPRECATION")
+              override fun onWindowFocusChanged(hasFocus: Boolean) {
+                  super.onWindowFocusChanged(hasFocus)
+                  if (hasFocus) {
+                      window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                              or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                              or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                              or View.SYSTEM_UI_FLAG_FULLSCREEN
+                              or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                              or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+                  }
+              }
+
+              // Botões do controle: D-pad, A (selecionar) e B (voltar)
+              override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+                  if (e.action == KeyEvent.ACTION_DOWN) {
+                      val dpad = e.keyCode == KeyEvent.KEYCODE_DPAD_UP || e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                          e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
+                      val js = when (e.keyCode) {
+                          KeyEvent.KEYCODE_DPAD_RIGHT -> "nav(1,0)"
+                          KeyEvent.KEYCODE_DPAD_LEFT -> "nav(-1,0)"
+                          KeyEvent.KEYCODE_DPAD_UP -> "nav(0,-1)"
+                          KeyEvent.KEYCODE_DPAD_DOWN -> "nav(0,1)"
+                          KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> "act()"
+                          KeyEvent.KEYCODE_BUTTON_B -> "back()"
+                          else -> null
+                      }
+                      if (js != null) {
+                          if (e.repeatCount == 0 || dpad) web.evaluateJavascript(js, null)
+                          return true
+                      }
+                  }
+                  return super.dispatchKeyEvent(e)
+              }
+
+              // Analógico e D-pad que o controle manda como "eixo"
+              override fun onGenericMotionEvent(e: MotionEvent): Boolean {
+                  if ((e.source and InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK &&
+                      e.action == MotionEvent.ACTION_MOVE
+                  ) {
+                      val hx = e.getAxisValue(MotionEvent.AXIS_HAT_X)
+                      val hy = e.getAxisValue(MotionEvent.AXIS_HAT_Y)
+                      val x = if (Math.abs(hx) > 0.5f) hx else e.getAxisValue(MotionEvent.AXIS_X)
+                      val y = if (Math.abs(hy) > 0.5f) hy else e.getAxisValue(MotionEvent.AXIS_Y)
+                      val dx = if (x > 0.6f) 1 else if (x < -0.6f) -1 else 0
+                      val dy = if (y > 0.6f) 1 else if (y < -0.6f) -1 else 0
+                      if (dx != lastDir) {
+                          lastDir = dx
+                          if (dx != 0) web.evaluateJavascript("nav($dx,0)", null)
+                      }
+                      if (dy != lastDirY) {
+                          lastDirY = dy
+                          if (dy != 0) web.evaluateJavascript("nav(0,$dy)", null)
+                      }
+                      return true
+                  }
+                  return super.onGenericMotionEvent(e)
+              }
+
+              @Deprecated("Deprecated in Java")
+              override fun onBackPressed() {
+                  web.evaluateJavascript("back()", null)
+              }
+
+              private fun iconB64(d: Drawable): String {
+                  val size = 128
+                  val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+                  val c = Canvas(bmp)
+                  d.setBounds(0, 0, size, size)
+                  d.draw(c)
+                  val out = ByteArrayOutputStream()
+                  bmp.compress(Bitmap.CompressFormat.PNG, 90, out)
+                  return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+              }
+
+              inner class Bridge {
+                  @JavascriptInterface
+                  fun getApps(): String {
+                      val pm = packageManager
+                      val q = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                      val apps = pm.queryIntentActivities(q, 0)
+                          .map { it.activityInfo.applicationInfo }
+                          .filter { it.packageName != packageName }
+                          .distinctBy { it.packageName }
+                      var pick: List<ApplicationInfo> = if (Build.VERSION.SDK_INT >= 26)
+                          apps.filter { it.category == ApplicationInfo.CATEGORY_GAME } else emptyList()
+                      if (pick.isEmpty()) pick = apps.filter { (it.flags and ApplicationInfo.FLAG_SYSTEM) == 0 }
+                      val arr = JSONArray()
+                      for (a in pick.sortedBy { pm.getApplicationLabel(it).toString().lowercase() }) {
+                          val o = JSONObject()
+                          o.put("n", pm.getApplicationLabel(a).toString())
+                          o.put("p", a.packageName)
+                          o.put("i", iconB64(pm.getApplicationIcon(a)))
+                          arr.put(o)
+                      }
+                      return arr.toString()
+                  }
+
+                  @JavascriptInterface
+                  fun launch(pkg: String) {
+                      runOnUiThread {
+                          packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun exit() {
+                      runOnUiThread { finishAndRemoveTask() }
+                  }
+
+                  @JavascriptInterface
+                  fun getStats(): String {
+                      val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                      val mi = ActivityManager.MemoryInfo()
+                      am.getMemoryInfo(mi)
+                      val o = JSONObject()
+                      o.put("ramTotal", mi.totalMem)
+                      o.put("ramFree", mi.availMem)
+                      o.put("rx", TrafficStats.getTotalRxBytes())
+                      o.put("tx", TrafficStats.getTotalTxBytes())
+                      return o.toString()
+                  }
+
+                  @JavascriptInterface
+                  fun openBluetooth() {
+                      runOnUiThread { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+                  }
+
+                  @JavascriptInterface
+                  fun hasController(): Boolean {
+                      for (id in InputDevice.getDeviceIds()) {
+                          val d = InputDevice.getDevice(id) ?: continue
+                          if (d.isVirtual) continue
+                          val s = d.sources
+                          if ((s and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
+                              (s and InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
+                          ) return true
+                      }
+                      return false
+                  }
+              }
+          }
+          __VX__
+          mkdir -p 'app/src/main/res/mipmap-xxxhdpi'
+          base64 -d > 'app/src/main/res/mipmap-xxxhdpi/ic_launcher.png' << '__VX__'
+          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
+          __VX__
+          mkdir -p 'app/src/main/res/values'
+          cat > 'app/src/main/res/values/styles.xml' << '__VX__'
+          <resources>
+              <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+                  <item name="android:windowBackground">@android:color/black</item>
+                  <item name="android:windowFullscreen">true</item>
+              </style>
+          </resources>
+          __VX__
+      - name: Usar index.html da raiz (se existir)
+        run: if [ -f index.html ]; then cp index.html app/src/main/assets/index.html; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VorteX-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
