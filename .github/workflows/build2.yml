@@ -56,6 +56,8 @@ jobs:
           cat > 'app/src/main/AndroidManifest.xml' << '__VX__'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+              <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
               <queries>
                   <intent>
                       <action android:name="android.intent.action.MAIN" />
@@ -67,7 +69,8 @@ jobs:
                   android:icon="@mipmap/ic_launcher"
                   android:roundIcon="@mipmap/ic_launcher"
                   android:theme="@style/AppTheme"
-                  android:allowBackup="true">
+                  android:allowBackup="true"
+                  android:hardwareAccelerated="true">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
@@ -87,25 +90,19 @@ jobs:
           <html lang="pt-BR">
           <head>
           <meta charset="utf-8">
+          <!--VX-VERSION:11-->
           <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
           <title>VorteX</title>
           <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
           <style>
-          :root{--red:#e5162b;--ac:#e5162b;--mute:#a59aa0;color-scheme:dark}
+          :root{--red:#e5162b;--ac:#e5162b;--rad:6px;--gl:14px;--mute:#a59aa0;color-scheme:dark}
           *{box-sizing:border-box;margin:0}
           button{font-family:inherit}
           html,body{height:100%;overflow:hidden;background:#050001;color:#fff;font-family:'Chakra Petch',system-ui,sans-serif}
-          #glow{position:fixed;inset:0;background:var(--ac);opacity:.25;transition:background-color .8s;-webkit-mask-image:radial-gradient(ellipse at 20% 100%,#000 0,transparent 70%);mask-image:radial-gradient(ellipse at 20% 100%,#000 0,transparent 70%)}
-          #waves{position:fixed;inset:0;width:100%;height:100%;transform-origin:50% 60%}
-          #waves.surge{animation:surge .9s ease-out}
-          @keyframes surge{0%{transform:none;filter:brightness(1)}25%{transform:translateX(var(--dx,0)) scale(1.09);filter:brightness(2.3)}100%{transform:none;filter:brightness(1)}}
-          .streak{stroke:var(--ac)!important;stroke-width:2.6!important;stroke-dasharray:90 1000;stroke-dashoffset:90;opacity:0;filter:drop-shadow(0 0 5px var(--ac))}
-          .streak.go{animation:sw 1s ease-out}
-          @keyframes sw{0%{opacity:1;stroke-dashoffset:90}100%{opacity:0;stroke-dashoffset:-1000}}
-          #flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--ac) 0,transparent 60%);opacity:0;z-index:5}
+          #waves{position:fixed;inset:0;width:100%;height:100%;background:#050001}
+          #flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--ac) 0,transparent 60%);opacity:0;z-index:5;will-change:opacity}
           #flash.go{animation:fl .9s ease-out}
           @keyframes fl{0%{opacity:.7}100%{opacity:0}}
-          #waves path{fill:none;stroke:var(--ac);stroke-linecap:round;transition:stroke .8s}
           #app{position:relative;height:100%;display:flex;flex-direction:column;gap:2vh;padding:max(1.6vh,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(1vh,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left))}
           header{flex:none;height:9vh;min-height:32px;display:flex;justify-content:space-between;align-items:center}
           #user{display:flex;align-items:center;gap:10px;font-weight:600;font-size:max(13px,2.8vh)}
@@ -115,7 +112,7 @@ jobs:
           #ctlbtn{background:none;border:0;padding:0;width:34px;height:26px;cursor:pointer}
           #ctlbtn svg{width:100%;height:100%}
           #top{flex:none;display:flex;gap:2.2vh;align-items:flex-end;height:44vh}
-          #feat{position:relative;flex:none;width:44vh;height:44vh;border-radius:6px;border:2px solid var(--ac);box-shadow:0 0 0 2px var(--ac),0 0 30px var(--ac);transition:border-color .5s,box-shadow .5s;overflow:hidden;cursor:pointer}
+          #feat{position:relative;flex:none;width:44vh;height:44vh;border-radius:6px;border:2px solid var(--ac);box-shadow:0 0 0 2px var(--ac),0 0 var(--gl) var(--ac);transition:border-color .5s;overflow:hidden;cursor:pointer}
           #feat .ic{position:absolute;left:50%;top:44%;width:52%;transform:translate(-50%,-50%);border-radius:22%;display:none}
           .nm{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:#000a;font-weight:600;font-size:max(12px,2.6vh)}
           #feat.pop{animation:pop .22s}
@@ -137,13 +134,13 @@ jobs:
           #hints b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#000;margin-right:5px;font-size:11px}
           #hints b.r{background:var(--red);color:#fff}
           #app:not(.in) #feat,#app:not(.in) .sm,#app:not(.in) .wide{opacity:0}
-          .ent{animation:appear .9s ease-out backwards}
+          .ent{animation:var(--en,appear) var(--ed,.9s) ease-out backwards}
           @keyframes appear{from{opacity:0;transform:translateY(26px) scale(.95)}}
           #hints{transition:opacity 1s}
           #app:not(.in) ~ #hints{opacity:0}
           #toast{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);background:#000d;border:1px solid var(--red);padding:8px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:12}
           #toast.show{opacity:1}
-          #ov{position:fixed;inset:0;background:#000e;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center}
+          #ov{position:fixed;z-index:18;inset:0;background:#000e;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center}
           #ov.show{opacity:1}
           #ov span{font-size:24px;font-weight:700}#ov small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
           #rot{position:fixed;inset:0;background:#050001;display:none;place-items:center;text-align:center;font-weight:700;font-size:20px;z-index:9;padding:30px}
@@ -178,18 +175,59 @@ jobs:
           #bye.show img{animation:cls .8s .7s cubic-bezier(.7,0,.8,.3) forwards}
           @keyframes cls{to{clip-path:inset(50% 0 50% 0)}}
           #feat.nofocus{box-shadow:none;border-color:#ffffff44}
-          .wide{transition:transform .2s,box-shadow .2s}
-          .wide.f{outline:2px solid var(--ac);outline-offset:2px;box-shadow:0 0 22px var(--ac);transform:scale(1.03)}
+          .wide{transition:transform .2s}
+          .wide.f{outline:2px solid var(--ac);outline-offset:2px;box-shadow:0 0 10px var(--ac);transform:scale(1.03)}
           #ctlbtn.f{outline:2px solid var(--ac);outline-offset:4px;border-radius:6px}
           #tabs button.f,#bt.f{outline:2px solid var(--ac);outline-offset:2px}
           #ngo{outline:2px solid var(--ac);outline-offset:3px}
+          #det{position:fixed;inset:0;z-index:14;display:flex;align-items:center;gap:4vh;padding:0 max(40px,env(safe-area-inset-left));opacity:0;pointer-events:none;transition:opacity .35s}
+          #det.show{opacity:1;pointer-events:auto}
+          #dcard{position:relative;flex:none;width:46vh;height:46vh;border-radius:8px;border:2px solid var(--ac);box-shadow:0 0 0 2px var(--ac),0 0 var(--gl) var(--ac);overflow:hidden}
+          #dcard .ic{position:absolute;left:50%;top:50%;width:56%;transform:translate(-50%,-50%);border-radius:22%;display:none}
+          .dinfo{min-width:0}
+          #dname{font-size:max(22px,6vh);line-height:1.05}
+          #dpkg{color:var(--mute);font-size:max(10px,1.9vh);margin:4px 0 2vh;word-break:break-all}
+          #dchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:3vh}
+          #dchips span{background:#ffffff12;border:1px solid #ffffff22;border-radius:6px;padding:6px 10px;font-size:max(10px,2vh)}
+          #dchips small{display:block;color:var(--mute);font-size:max(8px,1.5vh)}
+          #play{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:1.6vh 5vh;font-weight:700;font-size:max(15px,3.2vh);outline:2px solid #fff6;outline-offset:3px;text-shadow:0 1px 4px #0006}
+          .dhint{color:var(--mute);font-size:max(10px,1.7vh);margin-top:1.2vh}
+          #app{transition:opacity .35s}
+          body.detmode #app,body.detmode #hints{opacity:0;pointer-events:none}
+          #det h1,#dpkg,#dchips span,.dhint{text-shadow:0 1px 6px #0009}
+          @keyframes dropin{from{opacity:0;transform:translateY(-70vh)}}
+          @keyframes risein{from{opacity:0;transform:translateY(70vh)}}
+          @keyframes zoomin{from{opacity:0;transform:scale(.2)}}
+          @keyframes slidein{from{opacity:0;transform:translateX(-60vw)}}
+          @keyframes spinin{from{opacity:0;transform:rotate(-120deg) scale(.4)}}
+          @keyframes bouncein{0%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.12)}75%{transform:scale(.95)}}
+          #splash.i1 #slogo{clip-path:none;transform:scale(.15);opacity:0;animation:zin .9s .2s cubic-bezier(.2,.8,.2,1) forwards}
+          @keyframes zin{to{transform:scale(1);opacity:1}}
+          #splash.i2 #slogo{clip-path:none;opacity:0;animation:blk 1s .2s steps(1) forwards}
+          @keyframes blk{0%{opacity:0}15%{opacity:1}25%{opacity:0}40%{opacity:1}50%{opacity:0}65%,100%{opacity:1}}
+          #splash.i3 #slogo{clip-path:none;transform:translateY(-70vh);animation:fall .9s .2s cubic-bezier(.3,1.5,.5,1) forwards}
+          @keyframes fall{to{transform:none}}
+          #splash.i4 #slogo{clip-path:inset(0 100% 0 0);animation:rev 1s .2s cubic-bezier(.2,.8,.2,1) forwards}
+          @keyframes rev{to{clip-path:inset(0 0 0 0)}}
+          #splash.i5 #slogo{animation-duration:.45s;animation-delay:0s}
+          #splash.i5 #sname{animation-delay:.4s}
+          #feat,.sm,.wide,#dcard{border-radius:var(--rad)}
+          #cus{position:fixed;inset:0;z-index:15;display:flex;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .25s}
+          #cus.show{opacity:1;pointer-events:auto}
+          #cpan{width:min(64%,540px);height:100%;background:#050001d9;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 10px 18px}
+          #crows{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0}
+          .crow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:8px;padding:7px 10px;font-size:14px;flex:none}
+          .crow.f,#cbtns button.f{outline:2px solid var(--ac);outline-offset:2px}
+          .cv{display:flex;align-items:center;gap:8px}.cv b{min-width:110px;text-align:center;font-weight:600}.cv i{font-style:normal;padding:2px 8px;color:var(--mute);cursor:pointer}
+          #cbtns{display:flex;gap:10px;padding-top:8px;flex:none}
+          #cbtns button{flex:1;background:#ffffff14;border:1px solid #ffffff2a;color:#fff;border-radius:8px;padding:9px;font-weight:600;font-size:14px}
           body.sair #app{transition:transform .5s,opacity .5s;transform:scale(.92);opacity:0}
           @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
           </style>
           </head>
           <body>
-          <div id="glow"></div><div id="flash"></div>
-          <svg id="waves" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          <div id="flash"></div>
+          <canvas id="waves" aria-hidden="true"></canvas>
           <div id="app">
           <header><div id="user"><span class="av"><img id="av" alt=""></span><b>VorteX</b></div>
           <div id="status"><button id="ctlbtn" aria-label="Conectar controle"><svg viewBox="0 0 34 26" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h14c3 0 5 3 6 8l1 5c.3 2.500-2 4-4 2l-4-3H10l-4 3c-2 2-4.300.500-4-2l1-5c1-5 3-8 6-8z"/><path d="M10 10v4M8 12h4"/><circle cx="21" cy="10.500" r="1"/><circle cx="24" cy="13" r="1"/><g id="nox"><circle cx="28" cy="6" r="5.500" fill="#e5162b" stroke="none"/><path d="M26 4l4 4M30 4l-4 4" stroke-width="1.5"/></g></svg></button><span id="clock">--:--</span><span id="bat"></span></div></header>
@@ -198,6 +236,7 @@ jobs:
           <div class="wide" id="tAll"><div id="stack"></div>Meus jogos e apps<small>Ver todos os jogos</small></div>
           <div class="wide" id="tCtl"><svg class="gi" viewBox="0 0 24 24"><path d="M7 7h10a4 4 0 0 1 4 4l1 5a2.500 2.500 0 0 1-4 2l-3-2.500H9L6 18a2.500 2.500 0 0 1-4-2l1-5a4 4 0 0 1 4-4z"/><path d="M8 10v4M6 12h4"/></svg>Controle<small id="ctls">Não conectado</small></div>
           <div class="wide" id="tNet"><svg class="gi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.500a10 10 0 0 1 14 0M8.500 16a5 5 0 0 1 7 0M12 19.500h.01"/></svg>Internet<small id="netv">--</small></div>
+          <div class="wide" id="tCus"><svg class="gi" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Personalizar<small>Cores, ondas e efeitos</small></div>
           <div class="wide" id="tOff"><svg class="gi" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.500 6.500a8 8 0 1 0 11 0"/></svg>Desligar<small>Sair do VorteX</small></div>
           </section></div>
           <div id="hints"><span><b>◀▶</b>Navegar</span><span><b>A</b>Abrir</span><span><b class="r">B</b>Voltar</span></div>
@@ -205,64 +244,116 @@ jobs:
           <div id="splash"><img id="slogo" src="data:image/png;base64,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" alt="VorteX"><div id="sname">VorteX</div></div>
           <div id="ctl"><div class="top2"><span>Conectar controle</span><button id="cx" aria-label="Fechar">✕</button></div><div class="body"><div id="tabs"></div><div id="stp"></div></div></div>
           <div id="net"><div class="top2"><span>Teste de internet</span><button id="nx" aria-label="Fechar">✕</button></div><div class="nbody"><div class="nres"><div><small>Ping</small><b id="npg">--</b><i>ms</i></div><div><small>Download</small><b id="ndl">--</b><i>Mb/s</i></div><div><small>Upload</small><b id="nul">--</b><i>Mb/s</i></div></div><div id="nst">Toque em iniciar para medir sua conexão.</div><button id="ngo">Iniciar teste</button></div></div>
+          <div id="cus"><div id="cpan"><div class="top2"><span>Personalizar</span><button id="cux" aria-label="Fechar">✕</button></div><div id="crows"></div><div id="cbtns"><button id="crand">🎲 Aleatório</button><button id="crst">↺ Redefinir</button></div></div></div>
+          <div id="det"><div id="dcard"><img class="ic" alt=""></div><div class="dinfo"><h1 id="dname"></h1><div id="dpkg"></div><div id="dchips"></div><button id="play">▶ Jogar</button><div class="dhint">B para voltar</div></div></div>
           <div id="bye"><img alt=""></div>
           <div id="toast"></div>
           <div id="rot"><div>Gire o celular<small>A interface VorteX funciona na horizontal</small></div></div>
           <script>
           var $=function(id){return document.getElementById(id)};
           var still=matchMedia('(prefers-reduced-motion:reduce)').matches,LOGO=$('slogo').src;$('av').src=LOGO;
-          var svg=$('waves'),ns='http://www.w3.org/2000/svg';
-          function wave(o,a){return 'M-100 '+(640+o)+' C 250 '+(540+o+a)+', 450 '+(720+o-a)+', 750 '+(440+o)+' S 1100 '+(190+o+a)+', 1300 '+(-20+o)}
-          var streaks=[],lines=[];
-          for(var k=0;k<9;k++){var p=document.createElementNS(ns,'path');p.setAttribute('stroke-width',k%3===0?1.6:.8);p.setAttribute('opacity',(.9-k*.08).toFixed(2));svg.appendChild(p);lines.push(p)}
-          [1,4,7].forEach(function(k){var p=document.createElementNS(ns,'path');p.setAttribute('pathLength','1000');p.setAttribute('class','streak');svg.appendChild(p);streaks.push([p,k])});
-          var E=0,T=0,lastT=performance.now();
-          function frame(now){var dt=Math.min(.05,(now-lastT)/1000);lastT=now;E*=Math.pow(.16,dt);T+=dt*(1+E*5);var amp=40+E*130;
-           for(var k=0;k<9;k++)lines[k].setAttribute('d',wave(k*16,amp*Math.sin(T*(.45+.035*k)+k*.8)));
-           streaks.forEach(function(q){q[0].setAttribute('d',wave(q[1]*16,amp*Math.sin(T*(.45+.035*q[1])+q[1]*.8)))});
-           if(!still)requestAnimationFrame(frame)}
+          var DEFCFG={style:0,color:0,agit:1,speed:1,lines:1,thick:1,intro:0,entry:0,fx:3,shape:1,glow:1,perf:1,hud:1,opt:0},CFG=JSON.parse(JSON.stringify(DEFCFG)),ESTEP=380;
+          var COLORS=['#e5162b','#2f7bff','#22c55e','#8b5cf6','#ff7a00','#ff3d9a','#00d1c1','#ffc400','#ffffff',null];
+          var ROWS=[['style','Estilo do fundo',['Ondas','Aurora','Pulsos','Raios','Partículas','Grade','Espiral','Só brilho']],
+          ['color','Cor',['Vermelho','Azul','Verde','Roxo','Laranja','Rosa','Ciano','Dourado','Branco','Arco-íris']],
+          ['agit','Agitação',['Suave','Normal','Forte','Insana']],
+          ['speed','Velocidade',['Lenta','Normal','Rápida']],
+          ['lines','Quantidade',['Poucas','Normais','Muitas']],
+          ['thick','Espessura',['Fina','Média','Grossa']],
+          ['intro','Abertura',['Abrir no meio','Zoom','Piscar','Cair','Revelar','Rápida']],
+          ['entry','Entrada dos jogos',['Aparecer','Cair','Subir','Zoom','Deslizar','Girar','Pular']],
+          ['fx','Ao trocar de jogo',['Agitar','Raios','Clarão','Tudo','Nada']],
+          ['shape','Formato',['Reto','Suave','Redondo']],
+          ['glow','Brilho das bordas',['Nenhum','Suave','Forte']],
+          ['perf','Desempenho',['Leve','Normal','Máximo']],
+          ['hud','Central no jogo',['Desligada','Ligada']],
+          ['opt','Otimizar ao jogar',['Desligado','Ligado']]];
+          try{var sv=JSON.parse(localStorage.getItem('vx.cfg')||'null');if(sv)ROWS.forEach(function(r){if(typeof sv[r[0]]==='number'&&sv[r[0]]>=0&&sv[r[0]]<r[2].length)CFG[r[0]]=sv[r[0]]})}catch(e){}
+          function baseCol(){return COLORS[CFG.color]||'#e5162b'}
+          function hslRgb(h){var s=.9,l=.55,c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,r=0,g=0,b=0;if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)]}
+          var cv=$('waves'),cx=cv.getContext('2d'),Q=1,W=0,H=0,S=1,OX=0,OY=0,AC=[229,22,43],TAC=[229,22,43],RAIN=false;
+          function fit(){W=cv.width=Math.round(innerWidth*Q);H=cv.height=Math.round(innerHeight*Q);S=Math.max(W/1200,H/600);OX=(W-1200*S)/2;OY=(H-600*S)/2}
+          fit();addEventListener('resize',fit);
+          function rgbOf(c){var t=document.createElement('canvas');t.width=t.height=1;var x=t.getContext('2d');x.fillStyle=c;x.fillRect(0,0,1,1);var d=x.getImageData(0,0,1,1).data;return [d[0],d[1],d[2]]}
+          function trace(o,a){cx.beginPath();cx.moveTo(-100,640+o);cx.bezierCurveTo(250,540+o+a,450,720+o-a,750,440+o);cx.bezierCurveTo(1050,160+o+a,1100,190+o+a,1300,-20+o)}
+          var E=0,T=0,SH=0,lastD=0,lastV=0,ST=[0,0,0],STK=[1,4,7],rp=0,ema=16,bad=0,AG=1,SPD=1,NL=9,TH=1,STY=0,PERF=1,PAR=[];
+          for(var pi=0;pi<220;pi++)PAR.push(Math.random());
+          function drawBG(rgb,amp){var k,N,a,r,g,px,py,pr,ag,pp,yy,th,rr,aa,sx,sy;
+           if(STY===0){for(k=0;k<NL;k++){trace(k*144/NL,amp*Math.sin(T*(.45+.035*k)+k*.8));cx.strokeStyle='rgba('+rgb+','+Math.min(1,.9-k*.7/NL+E*.25).toFixed(2)+')';cx.lineWidth=((k%3===0?1.5:.9)*TH+E*1.2)/S;cx.stroke()}}
+           else if(STY===1){N=Math.max(3,Math.round(NL/2));for(k=0;k<N;k++){trace(k*40-30,amp*1.3*Math.sin(T*(.3+.05*k)+k));cx.strokeStyle='rgba('+rgb+','+(.07+E*.05).toFixed(2)+')';cx.lineWidth=(60+k*14)*TH;cx.stroke();cx.strokeStyle='rgba('+rgb+',.55)';cx.lineWidth=(TH+E)/S;cx.stroke()}}
+           else if(STY===2){N=Math.round(NL/2)+3;for(k=0;k<N;k++){r=(T*70+k*900/N)%900;a=1-r/900;cx.beginPath();cx.arc(260,640,r+amp*.2*Math.sin(T*2+k),0,6.283);cx.strokeStyle='rgba('+rgb+','+(a*.8).toFixed(2)+')';cx.lineWidth=(1.3*TH+E*1.5)/S;cx.stroke()}}
+           else if(STY===3){N=NL*2+4;for(k=0;k<N;k++){ag=-Math.PI*k/(N-1)+Math.sin(T*.35)*.25+Math.sin(T*3+k)*E*.12;cx.beginPath();cx.moveTo(240,640);cx.lineTo(240+Math.cos(ag)*1500,640+Math.sin(ag)*1500);cx.strokeStyle='rgba('+rgb+','+(.16+(k%3===0?.25:0)+E*.2).toFixed(2)+')';cx.lineWidth=((k%3===0?1.5:.8)*TH+E)/S;cx.stroke()}}
+           else if(STY===4){N=NL*10+20;for(g=0;g<3;g++){cx.beginPath();for(k=g;k<N;k+=3){px=PAR[k]*1300-50+Math.sin(T*.6+PAR[k]*30)*(25+E*90);py=660-((PAR[(k+7)%220]*700+T*(35+PAR[k]*40)*(1+E*2.5))%720);pr=(1+PAR[(k+3)%220]*2.4)*1.4*TH;cx.moveTo(px+pr,py);cx.arc(px,py,pr,0,6.283)}cx.fillStyle='rgba('+rgb+','+(.25+g*.25).toFixed(2)+')';cx.fill()}}
+           else if(STY===5){cx.beginPath();for(k=-12;k<=12;k++){cx.moveTo(600+k*22,250);cx.lineTo(600+k*190+Math.sin(T*.5)*E*60,690)}cx.strokeStyle='rgba('+rgb+','+(.35+E*.2).toFixed(2)+')';cx.lineWidth=(.9*TH+E)/S;cx.stroke();
+            for(k=0;k<NL;k++){pp=(k/NL+T*.08)%1;yy=250+Math.pow(pp,2.2)*440;cx.beginPath();cx.moveTo(-50,yy);cx.lineTo(1250,yy);cx.strokeStyle='rgba('+rgb+','+(.15+pp*.7).toFixed(2)+')';cx.lineWidth=((.8+pp*1.4)*TH+E)/S;cx.stroke()}}
+           else if(STY===6){N=Math.max(2,Math.round(NL/3));for(k=0;k<N;k++){cx.beginPath();for(th=.2;th<30;th+=.2){rr=th*(14+E*10);aa=th+T*.5+k*6.283/N;sx=600+Math.cos(aa)*rr*1.5;sy=330+Math.sin(aa)*rr*.75;if(th<.3)cx.moveTo(sx,sy);else cx.lineTo(sx,sy)}cx.strokeStyle='rgba('+rgb+','+(.7-k*.05).toFixed(2)+')';cx.lineWidth=(1.1*TH+E*1.2)/S;cx.stroke()}}}
+          function frame(now){if(!still)requestAnimationFrame(frame);
+           var ri=now-rp;rp=now;if(PERF!==2&&ri<200){ema+=(ri-ema)*.08;if(ema>27){if(++bad>45&&Q>.6){Q=Math.max(.6,Q-.15);fit();bad=0;ema=16}}else bad=0}
+           if(document.hidden||ctlOpen||netOpen)return;var act=E>.04||(now-ST[2])<1200,gap=act?(PERF===0?42:0):(PERF===2?0:(PERF===0?66:33));if(now-lastD<gap&&!still)return;
+           var dt=Math.min(.06,(now-lastD)/1000);lastD=now;E*=Math.pow(.16,dt);T+=dt*SPD*(1+E*5);SH*=Math.pow(.04,dt);
+           if(RAIN&&!detOpen){TAC=hslRgb((now/40)%360);if(now-lastV>150){lastV=now;document.documentElement.style.setProperty('--ac','rgb('+TAC.join(',')+')')}}
+           for(var c=0;c<3;c++)AC[c]+=(TAC[c]-AC[c])*Math.min(1,dt*4);
+           var rgb=Math.round(AC[0])+','+Math.round(AC[1])+','+Math.round(AC[2]),amp=40+E*130;
+           cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#050001';cx.fillRect(0,0,W,H);
+           var g=cx.createRadialGradient(W*.2,H,0,W*.2,H,W*.75),ga=Math.min(.8,(.3+Math.min(E,1.2)*.2)*(STY===7?1.8:1));g.addColorStop(0,'rgba('+rgb+','+ga.toFixed(2)+')');g.addColorStop(1,'rgba('+rgb+',0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+           cx.setTransform(S,0,0,S,OX+SH*Math.cos(now*.022)*S,OY);cx.lineCap='round';
+           drawBG(rgb,amp);
+           if(STY<2){var lt='rgba('+[0,1,2].map(function(c){return Math.round(AC[c]+(255-AC[c])*.45)}).join(',')+',';
+            for(var n=0;n<3;n++){var p=(now-ST[n])/1000;if(p<0||p>1)continue;var q=STK[n];trace(q*16,amp*Math.sin(T*(.45+.035*q)+q*.8));
+             cx.setLineDash([180,4000]);cx.lineDashOffset=-(p*2300-180);cx.strokeStyle=lt+((1-p)*.22).toFixed(2)+')';cx.lineWidth=(10+E*3)/S;cx.stroke();cx.strokeStyle=lt+(1-p).toFixed(2)+')';cx.lineWidth=(2.4+E)/S;cx.stroke();cx.setLineDash([])}}}
           requestAnimationFrame(frame);
-          var DEF='#e5162b',prevI=0;
-          function setAc(c){document.documentElement.style.setProperty('--ac',c)}
-          function pulse(big,dx){var w=$('waves');w.style.setProperty('--dx',(dx||0)*3+'%');w.classList.remove('surge');void w.getBoundingClientRect();w.classList.add('surge');
-           E=Math.min(1.8,E+(big?1.4:1.1));streaks.forEach(function(q,n){var p=q[0];p.classList.remove('go');p.style.animationDelay=(n*90)+'ms';void p.getBoundingClientRect();p.classList.add('go')});
-           if(big){var f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}}
+          var DEF=baseCol(),prevI=0;
+          function setAc(c){document.documentElement.style.setProperty('--ac',c);TAC=rgbOf(c)}
+          function pulse(big,dx){var F=CFG.fx;if(F===4)return;var t=performance.now();
+           if(F===0||F===3){E=Math.min(1.8*AG,E+(big?1.4:1.1)*AG);SH=(dx||1)*-45*Math.sqrt(AG)}
+           if(F===1||F===3)ST=[t,t+90,t+180];
+           if(F===2||(F===3&&big)){var f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}}
           function hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),h=0,s=0,l=(mx+mn)/2,d=mx-mn;if(d){s=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return [h,s,l]}
           function extract(g){var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=24;var x=c.getContext('2d');x.drawImage(im,0,0,24,24);
-           var d=x.getImageData(0,0,24,24).data,R=0,G=0,B=0,W=0;
-           for(var k=0;k<d.length;k+=4){var a=d[k+3]/255;if(a<.5)continue;var h=hsl(d[k],d[k+1],d[k+2]),w=h[1]*(1-Math.abs(2*h[2]-1))*a;if(h[1]<.25||h[2]<.12||h[2]>.9)w=0;R+=d[k]*w;G+=d[k+1]*w;B+=d[k+2]*w;W+=w}
-           if(W>1){var q=hsl(R/W,G/W,B/W);g[5]='hsl('+Math.round(q[0])+','+Math.round(Math.max(.75,q[1])*100)+'%,55%)'}else g[5]=DEF;
+           var d=x.getImageData(0,0,24,24).data,B=[],k,n;for(n=0;n<12;n++)B.push([0,0,0]);
+           for(k=0;k<d.length;k+=4){var a=d[k+3]/255;if(a<.5)continue;var h=hsl(d[k],d[k+1],d[k+2]);if(h[1]<.3||h[2]<.15||h[2]>.88)continue;
+            var w=h[1]*h[1]*(1-Math.abs(2*h[2]-1))*a,bk=B[Math.floor(h[0]/30)%12];bk[0]+=w;bk[1]+=h[0]*w;bk[2]+=h[1]*w}
+           var best=B[0];B.forEach(function(q){if(q[0]>best[0])best=q});
+           g[5]=best[0]>.05?'hsl('+Math.round(best[1]/best[0])+','+Math.round(Math.max(.75,best[2]/best[0])*100)+'%,55%)':DEF;
            if(games[i]===g)draw(true)}catch(e){g[5]=DEF}};im.src='data:image/png;base64,'+g[4]}
           function accentOf(g){return g[5]||(g[4]?DEF:g[1])}
           var games=[["Free Fire","#ff7a00","#e5162b"],["Genshin Impact","#3aa0ff","#7b4dff"],["Minecraft","#3fbf4f","#136b2b"],["Call of Duty","#9aa3ad","#2b3138"],["Roblox","#e5162b","#6b0c17"],["Brawl Stars","#ffd400","#ff5a00"],["Asphalt","#00d1c1","#0a3d62"]],
-          i=0,open=false,ctlOpen=false,netOpen=false,row=$('row'),feat=$('feat'),cards=[];
+          i=0,open=false,ctlOpen=false,netOpen=false,detOpen=false,cusOpen=false,row=$('row'),feat=$('feat'),cards=[];
           if(window.Android){try{var L=JSON.parse(Android.getApps());if(L.length)games=L.map(function(a){return [a.n,'#7a0b15','#1a0206',a.p,a.i]})}catch(e){}}
           function bgOf(g){return 'linear-gradient(160deg,'+g[1]+','+g[2]+')'}
           function icon(g){var im=new Image();im.className='ic';im.src='data:image/png;base64,'+g[4];return im}
           games.forEach(function(g){if(g[4])extract(g)});
           games.forEach(function(g,n){var c=document.createElement('div');c.className='sm';c.style.background=bgOf(g);
            if(g[4])c.appendChild(icon(g));var t=document.createElement('span');t.textContent=g[0];c.appendChild(t);
-           c.onmouseenter=function(){setAc(accentOf(g))};c.onmouseleave=function(){setAc(accentOf(games[i]))};c.onclick=function(){if(open||ctlOpen||netOpen)return;i=n;setZone('games');draw()};row.appendChild(c);cards.push(c)});
+           c.onclick=function(){if(open||ctlOpen||netOpen||cusOpen||detOpen)return;i=n;setZone('games');draw();openDet()};row.appendChild(c);cards.push(c)});
           games.slice(0,3).forEach(function(g){var d=document.createElement('div');d.style.background=bgOf(g);if(g[4]){var im=new Image();im.src='data:image/png;base64,'+g[4];d.appendChild(im)}$('stack').appendChild(d)});
-          function draw(quiet){var g=games[i];setAc(accentOf(g));if(!quiet)pulse(false,i>prevI?-1:(i<prevI?1:0));prevI=i;feat.style.background=bgOf(g);feat.querySelector('.nm').textContent=g[0];var fi=feat.querySelector('.ic');
+          function draw(quiet){var g=games[i];if(!quiet)pulse(false,i>prevI?-1:(i<prevI?1:0));prevI=i;feat.style.background=bgOf(g);feat.querySelector('.nm').textContent=g[0];var fi=feat.querySelector('.ic');
            if(g[4]){fi.src='data:image/png;base64,'+g[4];fi.style.display='block'}else fi.style.display='none';
-           cards.forEach(function(c,n){c.classList.toggle('hid',n<=i)});feat.classList.remove('pop');void feat.offsetWidth;feat.classList.add('pop')}
-          var zone='games',bi=0,BOT=['tAll','tCtl','tNet','tOff'];
+           cards.forEach(function(c,n){c.classList.toggle('hid',n<=i||n>i+8)});feat.classList.remove('pop');void feat.offsetWidth;feat.classList.add('pop')}
+          var zone='games',bi=0,BOT=['tAll','tCtl','tNet','tCus','tOff'];
           function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
           function updateFocus(){feat.classList.toggle('nofocus',zone!=='games');$('ctlbtn').classList.toggle('f',zone==='head');BOT.forEach(function(id,n){$(id).classList.toggle('f',zone==='bot'&&n===bi)})}
           function setZone(z){zone=z;updateFocus()}
           function ctlFocus(){[].forEach.call(tabs.children,function(b,n){b.classList.toggle('f',ctlZone==='tabs'&&n===ti)});var b=$('bt');if(b)b.classList.toggle('f',ctlZone==='bt')}
           function ctlNav(dx,dy){if(ctlZone==='tabs'){if(dy){ti=clamp(ti+dy,0,tabKeys.length-1);showTab(tabKeys[ti])}else if(dx>0&&$('bt'))ctlZone='bt'}else if(dx<0)ctlZone='tabs';ctlFocus()}
-          function nav(dx,dy){if(open||$('bye').classList.contains('show'))return;if(netOpen)return;if(ctlOpen){ctlNav(dx,dy);return}
+          function nav(dx,dy){if(open||$('bye').classList.contains('show'))return;if(netOpen||detOpen)return;if(cusOpen){cusNav(dx,dy);return}if(ctlOpen){ctlNav(dx,dy);return}
            if(zone==='games'){if(dx){i=clamp(i+dx,0,games.length-1);draw()}else if(dy>0)setZone('bot');else if(dy<0)setZone('head')}
-           else if(zone==='bot'){if(dx)bi=clamp(bi+dx,0,3);if(dy<0)zone='games';updateFocus()}
+           else if(zone==='bot'){if(dx)bi=clamp(bi+dx,0,BOT.length-1);if(dy<0)zone='games';updateFocus()}
            else if(zone==='head'){if(dy>0)zone='games';updateFocus()}}
-          function launchGame(){pulse(true,0);if(window.Android&&games[i][3]){Android.launch(games[i][3]);return}open=true;$('ovt').textContent='Abrindo '+games[i][0]+'…';$('ov').classList.add('show')}
-          function act(){if(netOpen){speed();return}if(ctlOpen){if(ctlZone==='bt'&&window.Android)Android.openBluetooth();return}if(open){back();return}
-           if(zone==='games')launchGame();else if(zone==='head')openCtl();else $(BOT[bi]).click()}
-          function back(){if(netOpen){closeNet();return}if(ctlOpen){closeCtl();return}if(open){open=false;$('ov').classList.remove('show');return}if(zone!=='games')setZone('games')}
+          function openDet(){if(open||detOpen||ctlOpen||netOpen||cusOpen)return;var g=games[i],ac=accentOf(g);detOpen=true;document.body.classList.add('detmode');setAc(ac);pulse(true,0);
+           $('dname').textContent=g[0];$('dpkg').textContent=g[3]||'Jogo de exemplo';
+           var dc=$('dcard');dc.style.background='linear-gradient(160deg,'+ac+',#12030a)';var di=dc.querySelector('.ic');if(g[4]){di.src='data:image/png;base64,'+g[4];di.style.display='block'}else di.style.display='none';
+           var ch=$('dchips');ch.innerHTML='';
+           if(window.Android&&Android.getInfo&&g[3]){try{var f=JSON.parse(Android.getInfo(g[3]));[['Versão',f.v],['Instalado',f.inst],['Atualizado',f.upd],['Tamanho (APK)',f.size]].forEach(function(r){if(r[1]){var sp2=document.createElement('span'),sm=document.createElement('small');sm.textContent=r[0];sp2.appendChild(sm);sp2.appendChild(document.createTextNode(r[1]));ch.appendChild(sp2)}})}catch(e){}}
+           $('det').classList.add('show')}
+          function closeDet(){if(!detOpen)return;detOpen=false;document.body.classList.remove('detmode');setAc(DEF);pulse(false,0);$('det').classList.remove('show')}
+          function launchReal(p){try{if(Android.launch2){Android.launch2(p,CFG.hud===1,CFG.opt===1);return}}catch(e){}Android.launch(p)}
+          function launchGame(){pulse(true,0);if(window.Android&&games[i][3]){launchReal(games[i][3]);return}open=true;$('ovt').textContent='Abrindo '+games[i][0]+'…';$('ov').classList.add('show')}
+          function act(){if(cusOpen){cusAct();return}if(detOpen){launchGame();return}if(netOpen){speed();return}if(ctlOpen){if(ctlZone==='bt'&&window.Android)Android.openBluetooth();return}if(open){back();return}
+           if(zone==='games')openDet();else if(zone==='head')openCtl();else $(BOT[bi]).click()}
+          function back(){if(cusOpen){closeCus();return}if(detOpen){closeDet();return}if(netOpen){closeNet();return}if(ctlOpen){closeCtl();return}if(open){open=false;$('ov').classList.remove('show');return}if(zone!=='games')setZone('games')}
           function move(d){nav(d,0)}function launch(){act()}
-          feat.onclick=function(){if(open||ctlOpen||netOpen)return;launchGame()};
+          feat.onclick=function(){if(open||ctlOpen||netOpen||cusOpen)return;openDet()};
           document.addEventListener('keydown',function(e){var m={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();nav(m[0],m[1])}else if(e.key==='Enter')act();else if(e.key==='Escape'||e.key==='Backspace')back()});
           var prev={};function poll(){var p=navigator.getGamepads?navigator.getGamepads():[];for(var k=0;k<p.length;k++){var g=p[k];if(!g)continue;
            var bt=function(n){return g.buttons[n]&&g.buttons[n].pressed};
@@ -302,7 +393,7 @@ jobs:
             $('nul').textContent=(d.length*8/(performance.now()-t0)/1000).toFixed(1);st.textContent='Teste concluído.'}
            catch(e){st.textContent='Não foi possível medir. Verifique sua conexão.'}
            go.disabled=false;busy=false}
-          $('ngo').onclick=speed;
+          $('ngo').onclick=speed;$('play').onclick=launchGame;
           var lastN=null;
           function stats(){var nv=$('netv');
            if(window.Android&&Android.getStats){try{var s=JSON.parse(Android.getStats()),now=performance.now();
@@ -315,18 +406,319 @@ jobs:
            setTimeout(function(){var ok=false;try{if(window.Android&&Android.exit){Android.exit();ok=true}}catch(x){}
             if(!ok){e.classList.remove('show');document.body.classList.remove('sair');toast('Use o botão início do celular para sair')}},1900)}
           $('tOff').onclick=sair;
-          $('tAll').onclick=function(){if(open||ctlOpen||netOpen)return;i=0;setZone('games');draw()};
-          var ended=false,sp=$('splash');
+          $('tAll').onclick=function(){if(open||ctlOpen||netOpen||cusOpen)return;i=0;setZone('games');draw()};
+          var ended=false,sp=$('splash');sp.classList.add('i'+CFG.intro);
           function endSplash(){if(ended)return;ended=true;sp.classList.add('out');
-           var els=[feat].concat(cards.filter(function(c){return !c.classList.contains('hid')}),['tAll','tCtl','tNet','tOff'].map($));
-           els.forEach(function(el,n){el.style.animationDelay=(n*380)+'ms';el.classList.add('ent')});$('app').classList.add('in');pulse(true,-1);
-           setTimeout(function(){els.forEach(function(el){el.classList.remove('ent');el.style.animationDelay=''})},els.length*380+1300);setTimeout(function(){sp.remove()},700)}
+           var els=[feat].concat(cards.filter(function(c){return !c.classList.contains('hid')}),BOT.map($));
+           els.forEach(function(el,n){el.style.animationDelay=(n*ESTEP)+'ms';el.classList.add('ent')});$('app').classList.add('in');pulse(true,-1);
+           setTimeout(function(){els.forEach(function(el){el.classList.remove('ent');el.style.animationDelay=''})},els.length*ESTEP+1300);setTimeout(function(){sp.remove()},700)}
           setTimeout(function(){pulse(false,0)},1100);
-          sp.onclick=endSplash;setTimeout(endSplash,still?0:2600);
+          sp.onclick=endSplash;setTimeout(endSplash,still?0:(CFG.intro===5?1300:2600));
+          function applyCfg(){ROWS.forEach(function(r){if(!(CFG[r[0]]>=0&&CFG[r[0]]<r[2].length))CFG[r[0]]=DEFCFG[r[0]]});
+           STY=CFG.style;AG=[.5,1,1.6,2.6][CFG.agit];SPD=[.6,1,1.7][CFG.speed];NL=[4,9,16][CFG.lines];TH=[.6,1,1.8][CFG.thick];PERF=CFG.perf;
+           Q=[.6,1,1][PERF];fit();DEF=baseCol();RAIN=CFG.color===9;if(!detOpen)setAc(DEF);
+           var st=document.documentElement.style;st.setProperty('--rad',['0px','6px','22px'][CFG.shape]);st.setProperty('--gl',['0px','14px','32px'][CFG.glow]);
+           st.setProperty('--en',['appear','dropin','risein','zoomin','slidein','spinin','bouncein'][CFG.entry]);st.setProperty('--ed',(CFG.entry?.65:.9)+'s');ESTEP=CFG.entry?240:380;
+           try{localStorage.setItem('vx.cfg',JSON.stringify(CFG))}catch(e){}}
+          var ci=0,cusEl=$('cus'),crows=$('crows');
+          ROWS.forEach(function(r,n){var d=document.createElement('div');d.className='crow';d.innerHTML='<span></span><span class="cv"><i>◀</i><b></b><i>▶</i></span>';d.firstChild.textContent=r[1];
+           var is=d.querySelectorAll('i');is[0].onclick=function(e){e.stopPropagation();ci=n;cusSet(n,-1)};is[1].onclick=function(e){e.stopPropagation();ci=n;cusSet(n,1)};d.onclick=function(){ci=n;cusSet(n,1)};crows.appendChild(d)});
+          function cusShow(){[].forEach.call(crows.children,function(d,n){d.querySelector('b').textContent=ROWS[n][2][CFG[ROWS[n][0]]]})}
+          function cusFocus(){[].forEach.call(crows.children,function(d,n){d.classList.toggle('f',ci===n)});$('crand').classList.toggle('f',ci===ROWS.length);$('crst').classList.toggle('f',ci===ROWS.length+1);if(ci<ROWS.length)crows.children[ci].scrollIntoView({block:'nearest'})}
+          function cusSet(n,dir){var r=ROWS[n],k=r[0],L=r[2].length;CFG[k]=(CFG[k]+dir+L)%L;applyCfg();cusShow();cusFocus();
+           if(k==='hud'&&CFG.hud===1&&window.Android&&Android.hasOverlay&&!Android.hasOverlay()){toast('Permita "Sobrepor a outros apps" para a central funcionar');Android.requestOverlay()}
+           if(k!=='hud'&&k!=='opt')pulse(true,0)}
+          function cusNav(dx,dy){var N=ROWS.length+2;if(dy)ci=clamp(ci+dy,0,N-1);else if(dx){if(ci<ROWS.length)cusSet(ci,dx);else ci=clamp(ci+dx,ROWS.length,N-1)}cusFocus()}
+          function cusAct(){if(ci<ROWS.length)cusSet(ci,1);else if(ci===ROWS.length)cusRand();else cusReset()}
+          function cusRand(){ROWS.forEach(function(r){if(r[0]!=='hud'&&r[0]!=='opt'&&r[0]!=='perf')CFG[r[0]]=Math.floor(Math.random()*r[2].length)});applyCfg();cusShow();pulse(true,0)}
+          function cusReset(){CFG=JSON.parse(JSON.stringify(DEFCFG));applyCfg();cusShow();pulse(true,0)}
+          function openCus(){if(open||detOpen||ctlOpen||netOpen||cusOpen)return;cusOpen=true;ci=0;cusEl.classList.add('show');cusShow();cusFocus();pulse(false,-1)}
+          function closeCus(){cusOpen=false;cusEl.classList.remove('show')}
+          $('tCus').onclick=openCus;$('cux').onclick=closeCus;$('crand').onclick=cusRand;$('crst').onclick=cusReset;
+          applyCfg();
           draw();
           </script>
           </body>
           </html>
+          __VX__
+          mkdir -p 'app/src/main/java/com/vortex/console'
+          cat > 'app/src/main/java/com/vortex/console/Hud.kt' << '__VX__'
+          package com.vortex.console
+
+          import android.app.ActivityManager
+          import android.content.Context
+          import android.content.Intent
+          import android.content.IntentFilter
+          import android.graphics.Color
+          import android.graphics.PixelFormat
+          import android.graphics.Typeface
+          import android.graphics.drawable.GradientDrawable
+          import android.os.BatteryManager
+          import android.os.Build
+          import android.os.Handler
+          import android.os.Looper
+          import android.os.PowerManager
+          import android.view.Gravity
+          import android.view.MotionEvent
+          import android.view.WindowManager
+          import android.widget.LinearLayout
+          import android.widget.TextView
+          import android.widget.Toast
+          import java.io.File
+
+          // Central de desempenho que flutua por cima do jogo
+          object Hud {
+              private const val UNAVAILABLE = "Perdão, função indisponível. Verifique se seu dispositivo tem esta funcionalidade."
+              private var view: LinearLayout? = null
+              private var text: TextView? = null
+              private var ctx: Context? = null
+              private var gamePkg: String? = null
+              private var lastIdle = 0L
+              private var lastTotal = 0L
+              private val handler = Handler(Looper.getMainLooper())
+              private val tick = object : Runnable {
+                  override fun run() {
+                      update()
+                      handler.postDelayed(this, 1000)
+                  }
+              }
+
+              @Suppress("DEPRECATION")
+              fun show(context: Context, pkg: String?) {
+                  val app = context.applicationContext
+                  ctx = app
+                  gamePkg = pkg
+                  if (view != null) return
+                  val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                  val d = app.resources.displayMetrics.density
+
+                  val root = LinearLayout(app)
+                  root.orientation = LinearLayout.VERTICAL
+                  val bg = GradientDrawable()
+                  bg.setColor(0xCC050001.toInt())
+                  bg.cornerRadius = 12 * d
+                  bg.setStroke((1 * d).toInt(), 0xFFE5162B.toInt())
+                  root.background = bg
+                  root.setPadding((10 * d).toInt(), (6 * d).toInt(), (10 * d).toInt(), (8 * d).toInt())
+
+                  val head = LinearLayout(app)
+                  head.orientation = LinearLayout.HORIZONTAL
+                  head.gravity = Gravity.CENTER_VERTICAL
+                  val title = TextView(app)
+                  title.text = "VORTEX"
+                  title.setTextColor(Color.WHITE)
+                  title.textSize = 11f
+                  title.setTypeface(null, Typeface.BOLD)
+                  title.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                  val auto = btn(app, "AUTO", d)
+                  val close = btn(app, "✕", d)
+                  head.addView(title)
+                  head.addView(auto)
+                  head.addView(close)
+
+                  val t = TextView(app)
+                  t.setTextColor(Color.WHITE)
+                  t.typeface = Typeface.MONOSPACE
+                  t.textSize = 11f
+                  t.text = "..."
+                  root.addView(head)
+                  root.addView(t)
+
+                  val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                  else WindowManager.LayoutParams.TYPE_PHONE
+                  val p = WindowManager.LayoutParams(
+                      WindowManager.LayoutParams.WRAP_CONTENT,
+                      WindowManager.LayoutParams.WRAP_CONTENT,
+                      type,
+                      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                      PixelFormat.TRANSLUCENT
+                  )
+                  p.gravity = Gravity.TOP or Gravity.START
+                  p.x = (12 * d).toInt()
+                  p.y = (36 * d).toInt()
+
+                  var sx = 0f
+                  var sy = 0f
+                  var px = 0
+                  var py = 0
+                  title.setOnTouchListener { _, e ->
+                      if (e.action == MotionEvent.ACTION_DOWN) {
+                          sx = e.rawX
+                          sy = e.rawY
+                          px = p.x
+                          py = p.y
+                      } else if (e.action == MotionEvent.ACTION_MOVE) {
+                          p.x = px + (e.rawX - sx).toInt()
+                          p.y = py + (e.rawY - sy).toInt()
+                          try {
+                              wm.updateViewLayout(root, p)
+                          } catch (ex: Exception) {
+                          }
+                      }
+                      true
+                  }
+                  auto.setOnClickListener { optimize(app) }
+                  close.setOnClickListener { hide() }
+
+                  try {
+                      wm.addView(root, p)
+                  } catch (e: Exception) {
+                      Toast.makeText(app, UNAVAILABLE, Toast.LENGTH_LONG).show()
+                      return
+                  }
+                  view = root
+                  text = t
+                  lastTotal = 0L
+                  handler.post(tick)
+              }
+
+              fun hide() {
+                  handler.removeCallbacks(tick)
+                  val c = ctx
+                  val v = view
+                  if (c != null && v != null) {
+                      try {
+                          (c.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeView(v)
+                      } catch (e: Exception) {
+                      }
+                  }
+                  view = null
+                  text = null
+              }
+
+              private fun btn(c: Context, label: String, d: Float): TextView {
+                  val b = TextView(c)
+                  b.text = label
+                  b.setTextColor(Color.WHITE)
+                  b.textSize = 11f
+                  b.setTypeface(null, Typeface.BOLD)
+                  b.setPadding((8 * d).toInt(), (2 * d).toInt(), (8 * d).toInt(), (2 * d).toInt())
+                  return b
+              }
+
+              // Automação: libera memória fechando apps em segundo plano
+              fun optimize(c: Context, skip: String? = gamePkg) {
+                  try {
+                      val am = c.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                      val mi = ActivityManager.MemoryInfo()
+                      am.getMemoryInfo(mi)
+                      val before = mi.availMem
+                      val q = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                      for (ri in c.packageManager.queryIntentActivities(q, 0)) {
+                          val p = ri.activityInfo.packageName
+                          if (p == c.packageName || p == skip) continue
+                          am.killBackgroundProcesses(p)
+                      }
+                      handler.postDelayed({
+                          try {
+                              val m2 = ActivityManager.MemoryInfo()
+                              am.getMemoryInfo(m2)
+                              val freed = (m2.availMem - before) / 1048576
+                              val msg = if (freed > 0) "Memória liberada: $freed MB" else "A memória já está otimizada"
+                              Toast.makeText(c, msg, Toast.LENGTH_SHORT).show()
+                          } catch (e: Exception) {
+                          }
+                      }, 700)
+                  } catch (e: Exception) {
+                      Toast.makeText(c, UNAVAILABLE, Toast.LENGTH_LONG).show()
+                  }
+              }
+
+              private fun update() {
+                  val c = ctx ?: return
+                  val am = c.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                  val mi = ActivityManager.MemoryInfo()
+                  am.getMemoryInfo(mi)
+                  val used = (mi.totalMem - mi.availMem) / 1073741824.0
+                  val tot = mi.totalMem / 1073741824.0
+                  text?.text = "CPU  " + cpu() + "\nRAM  " + String.format("%.1f/%.1f GB", used, tot) +
+                      "\nGPU  " + gpu() + "\nTEMP " + temp(c)
+              }
+
+              private fun cpu(): String {
+                  try {
+                      val l = File("/proc/stat").bufferedReader().use { it.readLine() }
+                      val p = l.trim().split(Regex("\\s+")).drop(1).map { it.toLong() }
+                      val idle = p[3] + (if (p.size > 4) p[4] else 0L)
+                      val total = p.sum()
+                      var out = "..."
+                      if (lastTotal > 0 && total > lastTotal) {
+                          val pct = 100.0 * (1.0 - (idle - lastIdle).toDouble() / (total - lastTotal).toDouble())
+                          out = String.format("%.0f%%", pct)
+                      }
+                      lastIdle = idle
+                      lastTotal = total
+                      return out
+                  } catch (e: Exception) {
+                  }
+                  try {
+                      var cur = 0L
+                      var mx = 0L
+                      for (i in 0..15) {
+                          val f = File("/sys/devices/system/cpu/cpu$i/cpufreq/scaling_cur_freq")
+                          val m = File("/sys/devices/system/cpu/cpu$i/cpufreq/cpuinfo_max_freq")
+                          if (f.canRead() && m.canRead()) {
+                              cur += f.readText().trim().toLong()
+                              mx += m.readText().trim().toLong()
+                          }
+                      }
+                      if (mx > 0) return String.format("~%.0f%%", 100.0 * cur / mx)
+                  } catch (e: Exception) {
+                  }
+                  return "N/D"
+              }
+
+              private fun gpu(): String {
+                  try {
+                      val a = File("/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage")
+                      if (a.canRead()) return a.readText().trim().replace("%", "").trim() + "%"
+                      val b = File("/sys/class/kgsl/kgsl-3d0/gpubusy")
+                      if (b.canRead()) {
+                          val s = b.readText().trim().split(Regex("\\s+"))
+                          val x = s[0].toLong()
+                          val y = s[1].toLong()
+                          if (y > 0) return String.format("%.0f%%", 100.0 * x / y)
+                      }
+                  } catch (e: Exception) {
+                  }
+                  return "N/D"
+              }
+
+              private fun temp(c: Context): String {
+                  val parts = ArrayList<String>()
+                  try {
+                      for (i in 0..40) {
+                          val ty = File("/sys/class/thermal/thermal_zone$i/type")
+                          val tf = File("/sys/class/thermal/thermal_zone$i/temp")
+                          if (!ty.canRead() || !tf.canRead()) continue
+                          val name = ty.readText().trim().lowercase()
+                          if (name.contains("cpu") || name.contains("soc") || name.contains("tsens")) {
+                              var v = tf.readText().trim().toDouble()
+                              if (v > 1000) v /= 1000.0
+                              if (v >= 10.0 && v <= 120.0) {
+                                  parts.add(String.format("CPU %.0f°C", v))
+                                  break
+                              }
+                          }
+                      }
+                  } catch (e: Exception) {
+                  }
+                  try {
+                      val bi = c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                      val bt = bi?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
+                      if (bt > 0) parts.add(String.format("BAT %.1f°C", bt / 10.0))
+                  } catch (e: Exception) {
+                  }
+                  if (Build.VERSION.SDK_INT >= 29) {
+                      try {
+                          val pm = c.getSystemService(Context.POWER_SERVICE) as PowerManager
+                          if (pm.currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE) parts.add("(esquentando)")
+                      } catch (e: Exception) {
+                      }
+                  }
+                  return if (parts.isEmpty()) "N/D" else parts.joinToString(" ")
+              }
+          }
           __VX__
           mkdir -p 'app/src/main/java/com/vortex/console'
           cat > 'app/src/main/java/com/vortex/console/MainActivity.kt' << '__VX__'
@@ -342,6 +734,7 @@ jobs:
           import android.graphics.Bitmap
           import android.graphics.Canvas
           import android.graphics.drawable.Drawable
+          import android.net.Uri
           import android.os.Build
           import android.os.Bundle
           import android.provider.Settings
@@ -354,6 +747,7 @@ jobs:
           import android.webkit.JavascriptInterface
           import android.webkit.WebView
           import android.webkit.WebViewClient
+          import android.widget.Toast
           import org.json.JSONArray
           import org.json.JSONObject
           import java.io.ByteArrayOutputStream
@@ -372,12 +766,18 @@ jobs:
                   }
                   web = WebView(this)
                   web.setBackgroundColor(0xFF050001.toInt())
+                  web.setLayerType(View.LAYER_TYPE_HARDWARE, null)
                   web.settings.javaScriptEnabled = true
                   web.settings.domStorageEnabled = true
                   web.webViewClient = WebViewClient()
                   web.addJavascriptInterface(Bridge(), "Android")
                   setContentView(web)
                   web.loadUrl("file:///android_asset/index.html")
+              }
+
+              override fun onResume() {
+                  super.onResume()
+                  Hud.hide()
               }
 
               @Suppress("DEPRECATION")
@@ -483,6 +883,50 @@ jobs:
                       runOnUiThread {
                           packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
                       }
+                  }
+
+                  @JavascriptInterface
+                  fun launch2(pkg: String, hud: Boolean, opt: Boolean) {
+                      runOnUiThread {
+                          if (hud && !Settings.canDrawOverlays(this@MainActivity)) {
+                              Toast.makeText(applicationContext, "Permita \"Sobrepor a outros apps\" para ver a central no jogo", Toast.LENGTH_LONG).show()
+                              startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName)))
+                          } else {
+                              if (opt) Hud.optimize(applicationContext, pkg)
+                              if (hud) Hud.show(this@MainActivity, pkg)
+                              packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
+                          }
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun hasOverlay(): Boolean {
+                      return Settings.canDrawOverlays(this@MainActivity)
+                  }
+
+                  @JavascriptInterface
+                  fun requestOverlay() {
+                      runOnUiThread {
+                          startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName)))
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun getInfo(pkg: String): String {
+                      val o = JSONObject()
+                      try {
+                          val pi = packageManager.getPackageInfo(pkg, 0)
+                          val df = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale("pt", "BR"))
+                          o.put("v", pi.versionName ?: "")
+                          o.put("inst", df.format(java.util.Date(pi.firstInstallTime)))
+                          o.put("upd", df.format(java.util.Date(pi.lastUpdateTime)))
+                          val src = pi.applicationInfo?.sourceDir
+                          if (src != null) {
+                              o.put("size", String.format(java.util.Locale.US, "%.0f MB", java.io.File(src).length() / 1048576.0))
+                          }
+                      } catch (e: Exception) {
+                      }
+                      return o.toString()
                   }
 
                   @JavascriptInterface
@@ -648,8 +1092,24 @@ jobs:
               </style>
           </resources>
           __VX__
+          mkdir -p 'app/src/main/res/values-v31'
+          cat > 'app/src/main/res/values-v31/styles.xml' << '__VX__'
+          <resources>
+              <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+                  <item name="android:windowBackground">@android:color/black</item>
+                  <item name="android:windowFullscreen">true</item>
+                  <item name="android:windowSplashScreenBackground">#050001</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+              </style>
+          </resources>
+          __VX__
       - name: Usar index.html da raiz (se existir)
-        run: if [ -f index.html ]; then cp index.html app/src/main/assets/index.html; fi
+        run: |
+          if [ -f index.html ]; then
+            r=$(grep -o 'VX-VERSION:[0-9]*' index.html | head -1 | cut -d: -f2)
+            e=$(grep -o 'VX-VERSION:[0-9]*' app/src/main/assets/index.html | head -1 | cut -d: -f2)
+            if [ "${r:-0}" -ge "${e:-0}" ]; then cp index.html app/src/main/assets/index.html; fi
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
